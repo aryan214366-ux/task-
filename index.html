@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class 10 Board Exam Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f4ff;
+    --muted: #8899bb;
+    --teal: #00e5a0;
+    --teal-dim: rgba(0,229,160,0.12);
+    --teal-dim2: rgba(0,229,160,0.06);
+    --blue: #4d9fff;
+    --blue-dim: rgba(77,159,255,0.12);
+    --amber: #ffb84d;
+    --amber-dim: rgba(255,184,77,0.12);
+    --pink: #ff6eb4;
+    --pink-dim: rgba(255,110,180,0.12);
+    --r: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG GRID */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(80px);
+    opacity: 0.18;
+  }
+  .glow-orb.g1 { width: 500px; height: 500px; background: var(--teal); top: -120px; left: -100px; }
+  .glow-orb.g2 { width: 400px; height: 400px; background: var(--blue); bottom: -80px; right: -80px; }
+
+  main { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  /* HEADER */
+  .header { margin-bottom: 48px; animation: fadeUp 0.6s ease both; }
+  .header-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--teal-dim); border: 1px solid rgba(0,229,160,0.2);
+    color: var(--teal); font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 99px; margin-bottom: 16px;
+  }
+  .header-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+  h1 {
+    font-size: clamp(32px, 6vw, 52px); font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.03em; margin-bottom: 10px;
+  }
+  h1 span { color: var(--teal); }
+  .header-sub { font-size: 15px; color: var(--muted); font-weight: 300; }
+
+  /* PROGRESS BANNER */
+  .progress-banner {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--r); padding: 20px 24px;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    margin-bottom: 36px; animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .prog-stats { display: flex; gap: 28px; flex: 1; }
+  .prog-stat { }
+  .prog-stat .n { font-size: 28px; font-weight: 700; color: var(--teal); font-family: 'DM Mono', monospace; }
+  .prog-stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+  .prog-bar-wrap { flex: 1; min-width: 160px; }
+  .prog-bar-track { background: var(--surface2); border-radius: 99px; height: 6px; overflow: hidden; margin-bottom: 6px; }
+  .prog-bar-fill { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--teal), #00c882); transition: width 0.5s cubic-bezier(.4,0,.2,1); width: 0%; }
+  .prog-pct { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* STRATEGY CARDS */
+  .strat-section { margin-bottom: 40px; animation: fadeUp 0.6s 0.15s ease both; }
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .strat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .strat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 16px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .strat-card:hover { transform: translateY(-2px); }
+  .strat-card.t { border-top: 2px solid var(--teal); }
+  .strat-card.b { border-top: 2px solid var(--blue); }
+  .strat-card.a { border-top: 2px solid var(--amber); }
+  .strat-card.p { border-top: 2px solid var(--pink); }
+  .strat-card .sc-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .strat-card.t .sc-title { color: var(--teal); }
+  .strat-card.b .sc-title { color: var(--blue); }
+  .strat-card.a .sc-title { color: var(--amber); }
+  .strat-card.p .sc-title { color: var(--pink); }
+  .strat-card .sc-sub { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  /* 10-DAY SCHEDULE */
+  .schedule-section { margin-bottom: 40px; animation: fadeUp 0.6s 0.2s ease both; }
+  .day-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .day-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 16px; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .day-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--teal); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .day-card.done::before { transform: scaleX(1); }
+  .day-card.done { background: rgba(0,229,160,0.05); border-color: rgba(0,229,160,0.25); }
+  .day-card:hover { transform: translateY(-1px); border-color: var(--border2); }
+  .day-card.done:hover { border-color: rgba(0,229,160,0.35); }
+  .day-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .day-num { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .day-card.done .day-num { color: var(--teal); }
+  .check-circle {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .check-circle.on { background: var(--teal); border-color: var(--teal); }
+  .check-circle.on svg { opacity: 1; }
+  .check-circle svg { width: 11px; height: 11px; opacity: 0; transition: opacity 0.2s; }
+  .day-card.last-day { border-color: rgba(255,184,77,0.3); }
+  .day-card.last-day::before { background: var(--amber); }
+  .day-card.last-day .day-num { color: var(--amber); }
+
+  .sub-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+  .sub-row:last-child { margin-bottom: 0; }
+  .sbadge {
+    font-size: 9px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+  }
+  .sbadge.m { background: var(--blue-dim); color: var(--blue); }
+  .sbadge.s { background: var(--amber-dim); color: var(--amber); }
+  .sbadge.st { background: var(--pink-dim); color: var(--pink); }
+  .sub-text { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .day-card.done .sub-text { color: rgba(0,229,160,0.7); }
+
+  /* HABITS */
+  .habits-section { animation: fadeUp 0.6s 0.25s ease both; }
+  .habit-group { margin-bottom: 20px; }
+  .habit-group-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+  }
+  .hgl-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .habit-list { display: flex; flex-direction: column; gap: 4px; }
+  .habit-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .habit-item:hover { border-color: var(--border2); background: var(--surface2); }
+  .habit-item.done { background: rgba(0,229,160,0.04); border-color: rgba(0,229,160,0.2); }
+  .habit-chk {
+    width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--border2);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .habit-chk.on { background: var(--teal); border-color: var(--teal); }
+  .habit-chk.on svg { opacity: 1; }
+  .habit-chk svg { width: 10px; height: 10px; opacity: 0; transition: opacity 0.15s; }
+  .habit-info { flex: 1; }
+  .habit-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .habit-item.done .habit-name { color: var(--teal); }
+  .habit-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .hbadge {
+    font-size: 9px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 4px; flex-shrink: 0;
+  }
+
+  /* RESET */
+  .reset-btn {
+    background: none; border: 1px solid var(--border2); border-radius: 8px;
+    color: var(--muted); font-family: 'Sora', sans-serif; font-size: 12px;
+    padding: 8px 18px; cursor: pointer; margin-top: 20px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .reset-btn:hover { background: var(--surface2); color: var(--text); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .prog-stats { gap: 16px; }
+    .day-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="glow-orb g1"></div>
+<div class="glow-orb g2"></div>
+
+<main>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-tag">Board Exam Prep</div>
+    <h1>Class 10 <span>Planner</span></h1>
+    <p class="header-sub">10-day study schedule · Daily habits · Golden strategy</p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-banner">
+    <div class="prog-stats">
+      <div class="prog-stat"><div class="n" id="done-count">0</div><div class="l">Days done</div></div>
+      <div class="prog-stat"><div class="n" id="habit-count">0</div><div class="l">Habits today</div></div>
+      <div class="prog-stat"><div class="n" id="streak-days">10</div><div class="l">Days left</div></div>
+    </div>
+    <div class="prog-bar-wrap">
+      <div class="prog-bar-track"><div class="prog-bar-fill" id="prog-fill"></div></div>
+      <div class="prog-pct" id="prog-pct">0% of days complete</div>
+    </div>
+  </div>
+
+  <!-- GOLDEN STRATEGY -->
+  <div class="strat-section">
+    <div class="section-label">Golden strategy</div>
+    <div class="strat-grid">
+      <div class="strat-card t">
+        <div class="sc-title">NCERT + PYQs only</div>
+        <div class="sc-sub">Focus on last 5–10 years of board papers</div>
+      </div>
+      <div class="strat-card b">
+        <div class="sc-title">30 Maths q/day</div>
+        <div class="sc-sub">Mix NCERT exercises with previous year questions</div>
+      </div>
+      <div class="strat-card a">
+        <div class="sc-title">Diagrams first</div>
+        <div class="sc-sub">Science diagrams drawn from memory carry big marks</div>
+      </div>
+      <div class="strat-card p">
+        <div class="sc-title">Day 10: mock test</div>
+        <div class="sc-sub">Solve all subjects together — builds exam stamina</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10-DAY SCHEDULE -->
+  <div class="schedule-section">
+    <div class="section-label">10-day schedule — click to mark done</div>
+    <div class="day-cards" id="day-cards"></div>
+  </div>
+
+  <!-- DAILY HABITS -->
+  <div class="habits-section">
+    <div class="section-label">Daily habits checklist</div>
+
+    <div class="habit-group">
+      <div class="habit-group-label" style="color:var(--teal)">
+        <div class="hgl-dot" style="background:var(--teal)"></div>Every night
+      </div>
+      <div class="habit-list" id="habits-night"></div>
+    </div>
+
+    <div class="habit-group">
+      <div class="habit-group-label" style="color:var(--pink)">
+        <div class="hgl-dot" style="background:var(--pink)"></div>Every day — 15 min
+      </div>
+      <div class="habit-list" id="habits-daily"></div>
+    </div>
+
+    <div class="habit-group">
+      <div class="habit-group-label" style="color:var(--amber)">
+        <div class="hgl-dot" style="background:var(--amber)"></div>Science focus
+      </div>
+      <div class="habit-list" id="habits-sci"></div>
+    </div>
+
+    <div class="habit-group">
+      <div class="habit-group-label" style="color:var(--blue)">
+        <div class="hgl-dot" style="background:var(--blue)"></div>Maths daily target
+      </div>
+      <div class="habit-list" id="habits-math"></div>
+    </div>
+
+    <button class="reset-btn" onclick="resetHabits()">Reset today's habits</button>
+  </div>
+
+</main>
+
+<script>
+const DAYS_KEY = 'c10_days_v1';
+const HABITS_KEY = 'c10_habits_v1';
+
+const days = [
+  { label:"Day 1",  m:"Real Numbers + Polynomials", s:"Chemical Reactions & Equations", st:"History – Nationalism in Europe" },
+  { label:"Day 2",  m:"Pair of Linear Equations", s:"Acids, Bases & Salts", st:"History – Nationalism in India" },
+  { label:"Day 3",  m:"Quadratic Equations", s:"Metals & Non-Metals", st:"Geography – Resources & Development" },
+  { label:"Day 4",  m:"Arithmetic Progressions (AP)", s:"Carbon & Its Compounds", st:"Geography – Agriculture" },
+  { label:"Day 5",  m:"Triangles", s:"Life Processes", st:"Geography – Minerals & Energy" },
+  { label:"Day 6",  m:"Trigonometry (Identities + Heights & Distances)", s:"Control & Coordination", st:"Civics – Power Sharing + Federalism" },
+  { label:"Day 7",  m:"Circles + Constructions", s:"How do Organisms Reproduce", st:"Civics – Political Parties + Outcomes of Democracy" },
+  { label:"Day 8",  m:"Surface Areas & Volumes", s:"Heredity & Evolution", st:"Economics – Development + Sectors of Economy" },
+  { label:"Day 9",  m:"Statistics + Probability", s:"Light + Electricity", st:"Economics – Money & Credit + Globalization" },
+  { label:"Day 10", m:"Full syllabus formulas + 1 sample paper", s:"Diagrams + Definitions + Numericals", st:"Maps + Important dates + Case studies", final:true },
+];
+
+const habitDefs = {
+  night: [
+    { id:'n1', name:'Revise Maths formulas', sub:'Chapter-wise — AP, trigonometry, surface areas, etc.', badge:'Maths', bc:'m' },
+    { id:'n2', name:'Revise Science key definitions', sub:'Chemical equations, life processes, heredity terms', badge:'Science', bc:'s' },
+    { id:'n3', name:"Review day's SST notes", sub:'Key dates, names, events from today\'s chapter', badge:'SST', bc:'st' },
+  ],
+  daily: [
+    { id:'d1', name:'Map practice (15 min)', sub:'India + World maps — minerals, agriculture, dams, battles', badge:'SST', bc:'st' },
+  ],
+  sci: [
+    { id:'s1', name:"Draw 1 diagram from today's chapter", sub:'Nephron, reflex arc, human brain, reproduction, eye, etc.', badge:'Science', bc:'s' },
+    { id:'s2', name:'Write out chemical reactions', sub:'Balanced equations — acids/bases, metals, carbon compounds', badge:'Science', bc:'s' },
+  ],
+  math: [
+    { id:'m1', name:'20–30 practice questions done', sub:'Mix of PYQs + NCERT exercises', badge:'Maths', bc:'m' },
+    { id:'m2', name:'Review mistakes from yesterday', sub:'Redo any question you got wrong', badge:'Maths', bc:'m' },
+  ],
+};
+
+let doneDays = [];
+let doneHabits = [];
+try { doneDays = JSON.parse(localStorage.getItem(DAYS_KEY)) || []; } catch(e){}
+try { doneHabits = JSON.parse(localStorage.getItem(HABITS_KEY)) || []; } catch(e){}
+
+const checkSVG = `<svg viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 5L4 7.5L8.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// Render day cards
+const grid = document.getElementById('day-cards');
+days.forEach((d, i) => {
+  const card = document.createElement('div');
+  card.className = 'day-card' + (d.final ? ' last-day' : '') + (doneDays.includes(i) ? ' done' : '');
+  card.id = 'day-' + i;
+  card.innerHTML = `
+    <div class="day-header">
+      <span class="day-num">${d.label}${d.final ? ' ★' : ''}</span>
+      <div class="check-circle${doneDays.includes(i) ? ' on' : ''}" id="cc-${i}">${checkSVG}</div>
+    </div>
+    <div class="sub-row"><span class="sbadge m">Maths</span><span class="sub-text">${d.m}</span></div>
+    <div class="sub-row"><span class="sbadge s">Science</span><span class="sub-text">${d.s}</span></div>
+    <div class="sub-row"><span class="sbadge st">SST</span><span class="sub-text">${d.st}</span></div>
+  `;
+  card.addEventListener('click', () => toggleDay(i));
+  grid.appendChild(card);
+});
+
+// Render habits
+function renderHabits(groupId, containerId) {
+  const cont = document.getElementById(containerId);
+  cont.innerHTML = '';
+  habitDefs[groupId].forEach(h => {
+    const item = document.createElement('div');
+    item.className = 'habit-item' + (doneHabits.includes(h.id) ? ' done' : '');
+    item.id = 'hi-' + h.id;
+    item.innerHTML = `
+      <div class="habit-chk${doneHabits.includes(h.id) ? ' on' : ''}" id="hc-${h.id}">${checkSVG}</div>
+      <div class="habit-info">
+        <div class="habit-name">${h.name}</div>
+        <div class="habit-sub">${h.sub}</div>
+      </div>
+      <span class="hbadge sbadge ${h.bc}">${h.badge}</span>
+    `;
+    item.addEventListener('click', () => toggleHabit(h.id));
+    cont.appendChild(item);
+  });
+}
+renderHabits('night','habits-night');
+renderHabits('daily','habits-daily');
+renderHabits('sci','habits-sci');
+renderHabits('math','habits-math');
+
+function toggleDay(i) {
+  const idx = doneDays.indexOf(i);
+  if (idx === -1) doneDays.push(i); else doneDays.splice(idx, 1);
+  try { localStorage.setItem(DAYS_KEY, JSON.stringify(doneDays)); } catch(e){}
+  const card = document.getElementById('day-' + i);
+  const cc = document.getElementById('cc-' + i);
+  const on = doneDays.includes(i);
+  card.classList.toggle('done', on);
+  cc.classList.toggle('on', on);
+  updateProgress();
+}
+
+function toggleHabit(id) {
+  const idx = doneHabits.indexOf(id);
+  if (idx === -1) doneHabits.push(id); else doneHabits.splice(idx, 1);
+  try { localStorage.setItem(HABITS_KEY, JSON.stringify(doneHabits)); } catch(e){}
+  const item = document.getElementById('hi-' + id);
+  const chk = document.getElementById('hc-' + id);
+  const on = doneHabits.includes(id);
+  item.classList.toggle('done', on);
+  chk.classList.toggle('on', on);
+  updateProgress();
+}
+
+function resetHabits() {
+  doneHabits = [];
+  try { localStorage.setItem(HABITS_KEY, JSON.stringify([])); } catch(e){}
+  document.querySelectorAll('.habit-item').forEach(el => el.classList.remove('done'));
+  document.querySelectorAll('.habit-chk').forEach(el => el.classList.remove('on'));
+  updateProgress();
+}
+
+function updateProgress() {
+  const nd = doneDays.length;
+  const nh = doneHabits.length;
+  document.getElementById('done-count').textContent = nd;
+  document.getElementById('habit-count').textContent = nh;
+  document.getElementById('streak-days').textContent = 10 - nd;
+  const pct = Math.round(nd / 10 * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '% of days complete';
+}
+
+updateProgress();
+</script>
+</body>
+</html>
